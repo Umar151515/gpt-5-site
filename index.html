@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LLM Text Generator (GPT-5)</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 40px;
+            background-color: #f4f4f9;
+            color: #333;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            color: #5d5dff;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        textarea {
+            width: 100%;
+            padding: 15px;
+            margin-bottom: 20px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box;
+            resize: vertical;
+            font-size: 16px;
+        }
+        button {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            background-color: #5d5dff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 18px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        button:hover {
+            background-color: #4a4adf;
+        }
+        #result-container {
+            margin-top: 30px;
+            padding: 20px;
+            background-color: #e9e9ff;
+            border-radius: 5px;
+            white-space: pre-wrap;
+            border-left: 5px solid #5d5dff;
+        }
+        .error {
+            color: red;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Генератор текста GPT-5 v0.1 (на коленке)</h1>
+
+        <textarea id="prompt" rows="5" placeholder="Напиши что-нибудь ахуенное, чтобы модель сгенерировала текст..."></textarea>
+        
+        <button onclick="generateText()">Отправить</button>
+
+        <h2>Результат:</h2>
+        <div id="result-container">Ожидаю твоего запроса...</div>
+    </div>
+
+    <script>
+        const API_URL = 'https://gpt4free.pro//v1/chat/completions'; 
+
+        async function generateText() {
+            const prompt = document.getElementById('prompt').value.trim();
+            const resultContainer = document.getElementById('result-container');
+            
+            if (!prompt) {
+                resultContainer.innerHTML = '<span class="error">Бля, ну ты хотя бы промпт введи!</span>';
+                return;
+            }
+
+            resultContainer.innerHTML = 'Запрос пошёл, ждём ответа... ⏳';
+
+            const requestBody = {
+                model: 'gpt-5-chat',
+                messages: [
+                    { role: 'user', content: prompt }
+                ]
+            };
+
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(requestBody)
+                });
+
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    throw new Error(`Хуйня какая-то: HTTP-статус ${response.status}. Ответ: ${errorText.substring(0, 200)}...`);
+                }
+
+                const data = await response.json();
+                
+                const generatedText = data.choices[0].message.content; 
+                
+                resultContainer.innerHTML = generatedText;
+
+            } catch (error) {
+                console.error('Ошибка при выполнении запроса:', error);
+                resultContainer.innerHTML = `<span class="error">Ебать, ошибка!</span>\n\nДетали: ${error.message}`;
+            }
+        }
+    </script>
+
+</body>
+</html>
